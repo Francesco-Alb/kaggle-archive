@@ -1,11 +1,16 @@
-import random
+from datetime import datetime
 from pathlib import Path
-from typing import Tuple, List
-
+from sklearn.model_selection import StratifiedKFold, KFold
+from typing import Tuple, List, Literal, Optional
 import numpy as np
 import pandas as pd
+import platform
+import random
+import subprocess
+import sys
 import torch
-from sklearn.model_selection import StratifiedKFold, KFold
+
+Runtime = Literal["local", "kaggle", "colab"]
 
 
 def seed_everything(seed: int) -> None:
@@ -138,3 +143,63 @@ def get_cv_splits(
 
     splitter = KFold(n_splits=n_splits, shuffle=shuffle, random_state=random_state)
     return list(splitter.split(X))
+
+
+def save_environment_snapshot(
+    filename: str = "env_snapshot",
+    snapshot_dir: Path = Path("requirements/snapshots"),
+    runtime: Runtime | None = None,
+    additional_details: Optional[str] = None,
+) -> None:
+    """Save the current Python environment's installed packages using uv.
+
+    If runtime is omitted, detect Kaggle or Colab; otherwise use "local".
+    The snapshot includes runtime, OS, and Python version metadata.
+
+    Args:
+        filename: Name used in the snapshot filename. Defaults to "env_snapshot".
+        snapshot_dir: Directory where the snapshot is written.
+        runtime: Runtime label, or None to detect it automatically.
+
+    Raises:
+        subprocess.CalledProcessError: If ``uv pip freeze`` fails.
+        FileNotFoundError: If ``uv`` is not available on PATH.
+    """
+    if runtime is None:
+        if Path("/kaggle/working").exists():
+            runtime = "kaggle"
+        elif "google.colab" in sys.modules:
+            runtime = "colab"
+        else:
+            runtime = "local"
+
+    snapshot_dir.mkdir(parents=True, exist_ok=True)
+
+    timestamp = datetime.now().strftime("%Y%m%d-%H%M%S")
+    python_version = f"py{sys.version_info.major}{sys.version_info.minor}"
+    os_name = platform.system().lower()
+    additional_details = (
+        f"-{additional_details.strip()}"
+        if isinstance(additional_details, str) and additional_details.strip()
+        else ""
+    )
+    snapshot_path = snapshot_dir / (
+        f"{filename}-{runtime}-{os_name}-{python_version}-{timestamp}"
+        f"{additional_details}.txt"
+    )
+
+    result = subprocess.run(
+        ["uv", "pip", "freeze", "--python", sys.executable],
+        check=True,
+        capture_output=True,
+        text=True,
+    )
+
+    metadata = (
+        f"# Runtime: {runtime}\n"
+        f"# OS: {platform.system()} {platform.release()}\n"
+        f"# Python: {platform.python_version()}\n\n"
+    )
+    snapshot_path.write_text(metadata + result.stdout, encoding="utf-8")
+    
+    print(f"Saved snapshot to {snapshot_path}")
