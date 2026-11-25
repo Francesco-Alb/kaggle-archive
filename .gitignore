@@ -10,6 +10,9 @@ catboost_info/
 wandb/
 __init__.py
 
+**/predictions/*
+!**/predictions/.gitkeep
+
 # Submission files
 submission.*
 
