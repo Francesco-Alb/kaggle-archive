@@ -1,7 +1,7 @@
 from dataclasses import dataclass, asdict, field
 from pathlib import Path
 from sklearn.metrics import roc_auc_score
-from sklearn.model_selection import GroupKFold
+from sklearn.model_selection import StratifiedKFold
 from typing import Callable
 import torch
 
@@ -26,9 +26,9 @@ class DataConfig:
 
 @dataclass
 class SplitConfig:
-    fn: Callable = GroupKFold
+    fn: Callable = StratifiedKFold
     n_splits: int = 5
-    group_column: str = "prompt_id"
+    group_column: str | None = None
     binned_stratify_continuous: bool = False
     n_bins: int = 10
 
