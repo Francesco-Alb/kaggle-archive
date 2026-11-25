@@ -1,12 +1,12 @@
 # torch
 catboost
-dotenv
 lightgbm
 matplotlib
-numpy
+numpy>=2.1.0
 optuna
-optuna-integration[xgboost]
+# optuna-integration[xgboost]
 pandas
+python-dotenv
 scikit-learn
 seaborn
 wandb
