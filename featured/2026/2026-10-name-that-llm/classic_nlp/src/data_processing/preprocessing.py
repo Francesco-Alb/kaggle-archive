@@ -10,6 +10,7 @@ def prepare_datasets(
     impute_categoricals: tuple[bool, str] = (False, "Missing"),
     cast_to_categorical: bool = True,
     boolean_columns: list[str] | None = None,
+    drop_columns: list[str] | None = None,
 ) -> tuple[
     dict[str, pd.DataFrame],
     list[str],
@@ -21,6 +22,7 @@ def prepare_datasets(
     """Apply shared tabular preparation and return feature metadata.
 
     Custom mappings are applied to non-target columns in every dataset.
+    Columns listed in ``drop_columns`` are removed when present.
     Boolean columns are converted to nullable ``Int8``; other non-numeric,
     non-target columns are treated as categorical candidates. Missing values
     in those columns can be imputed before they are optionally converted to
@@ -31,7 +33,11 @@ def prepare_datasets(
     present. The returned feature lists are derived from the prepared
     ``train`` dataset.
     """
-    prepared_dataset = {name: subset.copy() for name, subset in datasets.items()}
+    columns_to_drop = drop_columns or []
+    prepared_dataset = {
+        name: subset.drop(columns=columns_to_drop, errors="ignore").copy()
+        for name, subset in datasets.items()
+    }
     mappings = custom_maps or {}
     explicit_boolean = set(boolean_columns or [])
 
