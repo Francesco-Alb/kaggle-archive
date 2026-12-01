@@ -14,7 +14,8 @@ This repo is my personal archive for past and current challenges, where I clean 
 │   ├── S6E04-irrigation-need/  # Irrigation Need prediction challenge
 │   ├── S6E07-student-health-risk/ # Student Health Risk (modular GBDT & linear pipeline)
 │   ├── S6E09-electric-vehicle-purchases/ # Electric Vehicle Purchases challenge
-│   └── S6E10-airline-satisfaction/ # Airline Satisfaction challenge
+│   ├── S6E10-airline-satisfaction/ # Airline Satisfaction challenge
+│   └── S6E11-credit-card-fraud/   # Credit Card Fraud prediction challenge
 ├── featured/                   # Featured Kaggle competitions, grouped by year
 │   ├── 2017/
 │   │   └── 2017-12-jigsaw-toxic-comment-classification-challenge/
@@ -41,7 +42,8 @@ This repo is my personal archive for past and current challenges, where I clean 
 | **[S6E04 - Irrigation Need](./playground/S6E04-irrigation-need/)** | Tabular / Environmental | Preprocessing & Modeling | Archived (2026) |
 | **[S6E07 - Student Health Risk](./playground/S6E07-student-health-risk/)** | Tabular / Risk Assessment | GBDT (Optuna tuning, CV, Modular `src/`) | Archived (2026) |
 | **[S6E09 - Electric Vehicle Purchases](./playground/S6E09-electric-vehicle-purchases/)** | Tabular / Classification | GBDT (Optuna tuning, CV, Modular `src/`) | Archived (2026) |
-| **[S6E10 - Airline Satisfaction](./playground/S6E10-airline-satisfaction/)** | Tabular / Classification | GBDT (Optuna tuning, CV, Modular `src/`) | In Progress |
+| **[S6E10 - Airline Satisfaction](./playground/S6E10-airline-satisfaction/)** | Tabular / Classification | GBDT (Optuna tuning, CV, Modular `src/`) | Archived (2026) |
+| **[S6E11 - Credit Card Fraud](./playground/S6E11-credit-card-fraud/)** | Tabular / Fraud Detection | Binary Classification, ROC AUC | In Progress |
 
 ## Featured Competitions
 
