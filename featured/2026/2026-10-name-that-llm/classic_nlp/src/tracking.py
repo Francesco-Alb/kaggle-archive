@@ -1,19 +1,7 @@
 from typing import Any, Dict, List
+from src.utils.helpers import get_commit_hash
 
 import wandb
-import subprocess
-
-
-def get_commit_hash() -> Any:
-    """Return the current short Git commit hash, if available."""
-    try:
-        return subprocess.check_output(
-            ["git", "rev-parse", "--short", "HEAD"],
-            text=True,
-            stderr=subprocess.DEVNULL,
-        ).strip()
-    except (subprocess.CalledProcessError, FileNotFoundError):
-        return None
     
 
 def get_model_config(model: Any, framework: str = "sklearn") -> Dict[str, Any]:
