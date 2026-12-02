@@ -3,13 +3,14 @@ from typing import Any, Mapping
 import pandas as pd
 from sklearn.preprocessing import LabelEncoder
 
-
 def prepare_datasets(
     datasets: Mapping[str, pd.DataFrame],
     target: str,
     custom_maps: Mapping[str, Mapping[Any, Any]] | None = None,
     impute_categoricals: tuple[bool, str] = (False, "Missing"),
+    cast_to_categorical: bool = True,
     boolean_columns: list[str] | None = None,
+    drop_columns: list[str] | None = None,
 ) -> tuple[
     dict[str, pd.DataFrame],
     list[str],
@@ -20,12 +21,23 @@ def prepare_datasets(
 ]:
     """Apply shared tabular preparation and return feature metadata.
 
-    Mappings are applied consistently to every dataset, except the target.
-    Boolean columns are kept as nullable integer values (0/1); other object
-    columns are converted to pandas categorical dtype. Boolean inference is
-    intentionally limited to real bool dtypes and explicit column names.
+    Custom mappings are applied to non-target columns in every dataset.
+    Columns listed in ``drop_columns`` are removed when present.
+    Boolean columns are converted to nullable ``Int8``; other non-numeric,
+    non-target columns are treated as categorical candidates. Missing values
+    in those columns can be imputed before they are optionally converted to
+    pandas ``category`` dtype. Set ``cast_to_categorical=False`` to preserve
+    their existing dtypes, for example when preparing free-form text.
+
+    The target encoder is fitted on ``train`` and applied to ``extra`` when
+    present. The returned feature lists are derived from the prepared
+    ``train`` dataset.
     """
-    prepared_dataset = {name: subset.copy() for name, subset in datasets.items()}
+    columns_to_drop = drop_columns or []
+    prepared_dataset = {
+        name: subset.drop(columns=columns_to_drop, errors="ignore").copy()
+        for name, subset in datasets.items()
+    }
     mappings = custom_maps or {}
     explicit_boolean = set(boolean_columns or [])
 
@@ -54,10 +66,13 @@ def prepare_datasets(
             if column != target and column not in boolean_features
         ]
         if impute_categoricals[0]:
-            print(f"ℹ️ Imputing missing values for categorical columns (subset: {name})")
             for col in categorical_columns:
-                subset[col] = subset[col].fillna(impute_categoricals[1])
-        subset[categorical_columns] = subset[categorical_columns].astype("category")
+                if subset[col].isnull().any():
+                    print(f"ℹ️ Imputing missing values for categorical columns (subset: {name}, column: {col})")
+                    subset[col] = subset[col].fillna(impute_categoricals[1])
+
+        if cast_to_categorical:
+            subset[categorical_columns] = subset[categorical_columns].astype("category")
 
     train = prepared_dataset["train"]
     categorical_features = [

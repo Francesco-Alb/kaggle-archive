@@ -59,6 +59,7 @@ def load_data(
     smoke_test: bool = False,
     smoke_sample_size: int = 1000,
     seed: int = 42,
+    index_col: int | None = None,
     extra_path: str | Path | None = None,
 ) -> dict[str, pd.DataFrame]:
     """
@@ -87,8 +88,8 @@ def load_data(
     train_path = data_path / "train.csv"
     test_path = data_path / "test.csv"
 
-    train_df = pd.read_csv(train_path, index_col=[0])
-    test_df = pd.read_csv(test_path, index_col=[0])
+    train_df = pd.read_csv(train_path, index_col=index_col)
+    test_df = pd.read_csv(test_path, index_col=index_col)
     train_extra = (
         pd.read_csv(extra_path)
         if extra_path
@@ -97,8 +98,8 @@ def load_data(
 
     if smoke_test:
         print("ℹ️ Running in smoke test mode.")
-        train_df = train_df.sample(n=smoke_sample_size, random_state=seed)
-        test_df = test_df.sample(n=smoke_sample_size, random_state=seed)
+        train_df = train_df.sample(n=min(len(train_df), smoke_sample_size), random_state=seed)
+        test_df = test_df.sample(n=min(len(test_df), smoke_sample_size), random_state=seed)
 
     # ------------------------------------------------------------------ Clean column names
     # TODO: consider adding a boolean flag to the config to control whether to normalize column names or not

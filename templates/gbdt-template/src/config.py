@@ -1,13 +1,13 @@
-from pathlib import Path
-
-import torch
-from typing import Callable
-from sklearn.metrics import roc_auc_score
 from dataclasses import dataclass, asdict, field
+from pathlib import Path
+from sklearn.metrics import roc_auc_score
+from sklearn.model_selection import StratifiedKFold
+from typing import Callable
+import torch
 
 @dataclass
 class EnvConfig:
-    competition: str = "playground-series-s6e10"
+    competition: str = "playground-series-s6e11"
     seed: int = 42
     device: str = "cuda" if torch.cuda.is_available() else "cpu"
     smoke_test: bool = True
@@ -18,7 +18,7 @@ class EnvConfig:
 class DataConfig:
     data_path: str = ""
     extra_path: str | None = None
-    target: str = "satisfaction"
+    target: str = "is_fraud"
     metric: str = "roc_auc_score"
     evals_directory: Path = Path("evals")
     folds: int = 5
@@ -26,7 +26,9 @@ class DataConfig:
 
 @dataclass
 class SplitConfig:
+    fn: Callable = StratifiedKFold
     n_splits: int = 5
+    group_column: str | None = None
     binned_stratify_continuous: bool = False
     n_bins: int = 10
 
@@ -54,7 +56,7 @@ class PreprocessingConfig:
 
 @dataclass
 class TrainConfig:
-    task_type: str = "classification"  # or move from ModelConfig
+    task_type: str = "classification"
     return_proba: bool = True
     stopping_rounds: int = 150
     weight_strategy: str | None = "balanced"
@@ -74,8 +76,8 @@ class OptunaConfig:
 @dataclass
 class TrackConfig:
     report_to_wandb: bool = False
-    wandb_project: str = "s6e10-airline-satisfaction"
-    wandb_entity: str = ""
+    project: str = "s6e11-credit-card-fraud"
+    entity: str = ""
 
 
 # NOTE: Use default_factory for mutable default values to prevent unintended shared state.
