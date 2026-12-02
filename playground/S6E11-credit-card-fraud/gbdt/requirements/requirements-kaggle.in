@@ -1,0 +1,13 @@
+# torch
+catboost
+lightgbm
+matplotlib
+numpy>=2.1.0,<2.3
+optuna
+# optuna-integration[xgboost]
+pandas
+python-dotenv
+scikit-learn
+seaborn
+wandb
+xgboost
